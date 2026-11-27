@@ -1,24 +1,26 @@
-import Students from './assets/components/Students.jsx';
-import Register from './assets/components/hooks/Register.jsx';
-import Users from './assets/components/hooks/user.jsx';
-import InteractiveFeatures from './assets/components/InteractiveFeatures.jsx';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import Navbar from './assets/components/navbar.jsx';
+import About from './pages/About.jsx';
+import Contact from './pages/Contact.jsx';
+import Home from './pages/Home.jsx';
+import ProductDetails from './pages/ProductDetails.jsx';
+import Products from './pages/Products.jsx';
+import Service from './pages/Service.jsx';
 import './App.css';
 
-const App = () => {
-  const name = "sudharsanan";
-  return (
-    <>
-      <div>
-        Welcome to Sudharsanan Application!!
-      </div>
-      <h1>This is {name}</h1> 
-      <Register />
-      <InteractiveFeatures />
-      <p className="test-message">This is test</p>
-      <Students name="user" age={20} />
-      <Users />
-    </>
-  )
-}
+const App = () => (
+  <BrowserRouter>
+    <Navbar />
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/service" element={<Service />} />
+      <Route path="/products" element={<Products />} />
+      <Route path="/products/:productId" element={<ProductDetails />} />
+      <Route path="/contact" element={<Contact />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  </BrowserRouter>
+);
 
-export default App
+export default App;
