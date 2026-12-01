@@ -6,6 +6,7 @@ import Home from './pages/Home.jsx';
 import ProductDetails from './pages/ProductDetails.jsx';
 import Products from './pages/Products.jsx';
 import Service from './pages/Service.jsx';
+import Task from './pages/task.jsx';
 import './App.css';
 
 const App = () => (
@@ -18,6 +19,7 @@ const App = () => (
       <Route path="/products" element={<Products />} />
       <Route path="/products/:productId" element={<ProductDetails />} />
       <Route path="/contact" element={<Contact />} />
+      <Route path="/tasks" element={<Task />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   </BrowserRouter>

@@ -7,6 +7,7 @@ const Navbar = () => (
     <NavLink to="/service">Service</NavLink>
     <NavLink to="/products">Products</NavLink>
     <NavLink to="/contact">Contact</NavLink>
+    <NavLink to="/tasks">Tasks</NavLink>
   </nav>
 );
 

@@ -424,3 +424,69 @@
   color: var(--text-h);
   font-weight: 600;
 }
+
+.task-page section + section {
+  margin-top: 32px;
+}
+
+.task-form {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+  text-align: left;
+}
+
+.task-form label {
+  display: grid;
+  gap: 6px;
+}
+
+.task-form input,
+.task-form textarea,
+.task-form select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-h);
+  background: var(--bg);
+  font: inherit;
+}
+
+.task-form button,
+.task-list button,
+.task-page section > button {
+  margin-right: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-h);
+  background: var(--social-bg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.task-form button:disabled,
+.task-page section > button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.task-list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.task-list article {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: left;
+}
+
+.task-list article > * + * {
+  margin-top: 8px;
+}
