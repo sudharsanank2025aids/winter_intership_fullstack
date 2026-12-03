@@ -1,0 +1,25 @@
+const openrouter=require('../Config/openRouter')
+
+const askAi=async(req,res)=>{
+    try{
+        const {prompt}=req.body
+        const response=awaitopenrouter.chat.completions.create({
+            model:'nvidia/nemotron-3-ultra-550b-a55b:free',
+            messages:[
+                {
+                    role:'user',
+                    content:prompt.trim()
+                }
+            ],
+            max_tokens:1000,
+
+        })
+        const answer=response.choices[0].message.content
+        res.status(200).json({answer})
+
+    }catch(error){
+        console.error("AI Error:", error);
+        res.status(500).json({message:"AI service failed",})
+    }
+}
+modues.exports={askAi}
