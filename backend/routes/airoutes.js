@@ -1,6 +1,10 @@
-const express=require('express')
-const router=express.Router()
-const {askAi}=require('../controllers/aiController')
+import { Router } from 'express';
+import { askAi } from '../controllers/aiController.js';
+import requireAuth from '../middleware/requireAuth.js';
 
-router.post('/ask', askAi)
-module.exports=router
+const router = Router();
+
+router.use(requireAuth);
+router.post('/ask', askAi);
+
+export default router;

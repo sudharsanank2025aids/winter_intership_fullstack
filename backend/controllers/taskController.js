@@ -12,7 +12,7 @@ const sendTaskError = (res, error) => {
 
 export const getTasks = async (req, res) => {
   try {
-    const tasks = await Task.find().sort({ createdAt: -1 });
+    const tasks = await Task.find({ userId: req.auth.userId }).sort({ createdAt: -1 });
     return res.json({ data: tasks });
   } catch (error) {
     return sendTaskError(res, error);
@@ -21,7 +21,14 @@ export const getTasks = async (req, res) => {
 
 export const createTask = async (req, res) => {
   try {
-    const task = await Task.create(req.body);
+    const { title, description, status, priority } = req.body ?? {};
+    const task = await Task.create({
+      userId: req.auth.userId,
+      title,
+      description,
+      status,
+      priority,
+    });
     return res.status(201).json({ message: 'Task created successfully.', data: task });
   } catch (error) {
     return sendTaskError(res, error);
@@ -34,10 +41,15 @@ export const updateTask = async (req, res) => {
   }
 
   try {
-    const task = await Task.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const { title, description, status, priority } = req.body ?? {};
+    const task = await Task.findOneAndUpdate(
+      { _id: req.params.id, userId: req.auth.userId },
+      { title, description, status, priority },
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
 
     if (!task) {
       return res.status(404).json({ message: 'Task not found.' });
@@ -55,7 +67,10 @@ export const deleteTask = async (req, res) => {
   }
 
   try {
-    const task = await Task.findByIdAndDelete(req.params.id);
+    const task = await Task.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.auth.userId,
+    });
     if (!task) {
       return res.status(404).json({ message: 'Task not found.' });
     }

@@ -1,13 +1,20 @@
 import dotenv from "dotenv";
 import express from "express";
+import { createServer } from "node:http";
 import connectDB from "./Config/db.js";
+import aiRoutes from "./routes/airoutes.js";
+import authRoutes from "./routes/authRoutes.js";
 import taskRoutes from "./routes/taskRoutes.js";
 import errorHandler from "./routes/middleware/errorMiddleware.js";
+import attachSocketServer from "./socket.js";
 
 dotenv.config();
 
 const app = express();
+const server = createServer(app);
 const port = process.env.PORT || 5000;
+
+attachSocketServer(server);
 
 app.use((req, res, next) => {
   const allowedOrigins = new Set([
@@ -39,13 +46,15 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json());
+app.use("/api/auth", authRoutes);
+app.use("/api/ai", aiRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use(errorHandler);
 
 async function startServer() {
   await connectDB();
 
-  app.listen(port, () => {
+  server.listen(port, () => {
     console.log(`Backend server listening on port ${port}.`);
   });
 }

@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import TaskForm from './taskform.jsx';
 import TaskList from './tasklist.jsx';
 
-const API_BASE = `${(import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')}/tasks`;
+const API_BASE = `${(import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')}/tasks`;
 
 const request = async (path = '', options = {}) => {
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
+    credentials: 'same-origin',
     headers: {
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
       ...options.headers,
