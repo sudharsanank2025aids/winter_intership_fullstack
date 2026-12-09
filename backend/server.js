@@ -1,6 +1,7 @@
 
 import dotenv from "dotenv";
 import express from "express";
+import mongoose from "mongoose";
 import { createServer } from "node:http";
 import connectDB from "./Config/db.js";
 import aiRoutes from "./routes/airoutes.js";
@@ -56,6 +57,24 @@ app.use((req, res, next) => {
 
 // Middleware
 app.use(express.json());
+
+// Root Route - Backend Status
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Full Stack Backend is Running!",
+    status: "Online",
+    database:
+      mongoose.connection.readyState === 1
+        ? "Connected"
+        : "Disconnected",
+    services: {
+      authentication: "Active",
+      ai: "Active",
+      tasks: "Active",
+    },
+  });
+});
 
 // API Routes
 app.use("/api/auth", authRoutes);
