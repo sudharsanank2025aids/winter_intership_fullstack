@@ -1,9 +1,11 @@
+
 import { randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { Server } from "socket.io";
 
 const userRoom = (userId) => `user:${userId}`;
+
 const acknowledge = (callback, response) => {
   if (typeof callback === "function") {
     callback(response);
@@ -58,6 +60,7 @@ const attachSocketServer = (httpServer) => {
 
         callback(new Error("This origin is not allowed to connect."));
       },
+      credentials: true,
     },
   });
 
@@ -70,6 +73,7 @@ const attachSocketServer = (httpServer) => {
       }
 
       const payload = jwt.verify(token, process.env.JWT_SECRET);
+
       if (typeof payload !== "object" || typeof payload.id !== "string") {
         throw new Error("Your session is invalid.");
       }
@@ -86,10 +90,16 @@ const attachSocketServer = (httpServer) => {
 
     socket.on("send_message", (payload, callback) => {
       const senderId = socket.data.userId;
+
       const receiverId =
-        typeof payload?.receiverId === "string" ? payload.receiverId.trim() : "";
+        typeof payload?.receiverId === "string"
+          ? payload.receiverId.trim()
+          : "";
+
       const content =
-        typeof payload?.content === "string" ? payload.content.trim() : "";
+        typeof payload?.content === "string"
+          ? payload.content.trim()
+          : "";
 
       if (!senderId) {
         acknowledge(callback, {
@@ -108,12 +118,14 @@ const attachSocketServer = (httpServer) => {
       ) {
         acknowledge(callback, {
           success: false,
-          message: "Enter a valid recipient ID and a message up to 2000 characters.",
+          message:
+            "Enter a valid recipient ID and a message up to 2000 characters.",
         });
         return;
       }
 
       const recipientRoom = userRoom(receiverId);
+
       if (!io.sockets.adapter.rooms.get(recipientRoom)?.size) {
         acknowledge(callback, {
           success: false,
@@ -131,7 +143,11 @@ const attachSocketServer = (httpServer) => {
       };
 
       io.to(recipientRoom).emit("receive_message", message);
-      acknowledge(callback, { success: true, message });
+
+      acknowledge(callback, {
+        success: true,
+        message,
+      });
     });
 
     socket.on("send_public_message", (value, callback) => {
@@ -162,7 +178,11 @@ const attachSocketServer = (httpServer) => {
       };
 
       socket.broadcast.emit("receive_public_message", message);
-      acknowledge(callback, { success: true, message });
+
+      acknowledge(callback, {
+        success: true,
+        message,
+      });
     });
   });
 

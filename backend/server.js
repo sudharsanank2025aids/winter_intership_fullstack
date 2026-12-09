@@ -1,3 +1,4 @@
+
 import dotenv from "dotenv";
 import express from "express";
 import { createServer } from "node:http";
@@ -14,8 +15,10 @@ const app = express();
 const server = createServer(app);
 const port = process.env.PORT || 5000;
 
+// Socket.IO
 attachSocketServer(server);
 
+// CORS Configuration
 app.use((req, res, next) => {
   const allowedOrigins = new Set([
     "http://localhost:5173",
@@ -25,18 +28,24 @@ app.use((req, res, next) => {
       .map((origin) => origin.trim())
       .filter(Boolean),
   ]);
-  const origin = req.headers.origin;
-  const isLocalFrontend =
-    typeof origin === "string" &&
-    /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
 
-  if (allowedOrigins.has(origin) || isLocalFrontend) {
+  const origin = req.headers.origin;
+
+  if (origin && allowedOrigins.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Vary", "Origin");
   }
 
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, DELETE, OPTIONS"
+  );
+
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization"
+  );
 
   if (req.method === "OPTIONS") {
     return res.sendStatus(204);
@@ -45,12 +54,18 @@ app.use((req, res, next) => {
   next();
 });
 
+// Middleware
 app.use(express.json());
+
+// API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/tasks", taskRoutes);
+
+// Error Handler
 app.use(errorHandler);
 
+// Start Server
 async function startServer() {
   await connectDB();
 

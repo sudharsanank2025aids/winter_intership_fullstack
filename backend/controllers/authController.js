@@ -5,8 +5,8 @@ import User from '../models/user.js';
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const tokenCookieOptions = {
   httpOnly: true,
-  sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'none',
+  secure: true,
   maxAge: 24 * 60 * 60 * 1000,
   path: '/',
 };
@@ -135,9 +135,9 @@ export const getCurrentUser = async (req, res) => {
 export const logout = (req, res) =>
   res
     .clearCookie('token', {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-    })
+  httpOnly: true,
+  sameSite: 'none',
+  secure: true,
+  path: '/',
+})
     .json({ message: 'Logged out successfully.' });

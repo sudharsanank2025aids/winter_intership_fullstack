@@ -3,21 +3,28 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useAuth from '../../../context/useAuth.js';
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 const Register = () => {
   const navigate = useNavigate();
   const { setAuthenticatedUser } = useAuth();
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
     confirmPassword: '',
   });
+
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setFormData((currentData) => ({ ...currentData, [name]: value }));
+    setFormData((currentData) => ({
+      ...currentData,
+      [name]: value,
+    }));
     setError('');
   };
 
@@ -33,26 +40,38 @@ const Register = () => {
     setError('');
 
     try {
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          password: formData.password,
-        }),
-      });
+      const response = await fetch(
+        `${API_BASE_URL}/api/auth/register`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            name: formData.name,
+            email: formData.email,
+            password: formData.password,
+          }),
+        }
+      );
+
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || 'Unable to create your account.');
+        throw new Error(
+          result.message || 'Unable to create your account.'
+        );
       }
 
       setAuthenticatedUser(result.user);
       navigate('/', { replace: true });
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Unable to create your account.');
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Unable to create your account.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -62,8 +81,13 @@ const Register = () => {
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="register-title">
         <p className="auth-eyebrow">Join us</p>
+
         <h1 id="register-title">Create Account</h1>
-        <p className="auth-description">Create an account to get started.</p>
+
+        <p className="auth-description">
+          Create an account to get started.
+        </p>
+
         <form onSubmit={handleSubmit} className="auth-form">
           <label>
             <span>Name</span>
@@ -77,6 +101,7 @@ const Register = () => {
               value={formData.name}
             />
           </label>
+
           <label>
             <span>Email</span>
             <input
@@ -89,6 +114,7 @@ const Register = () => {
               value={formData.email}
             />
           </label>
+
           <label>
             <span>Password</span>
             <input
@@ -103,6 +129,7 @@ const Register = () => {
               value={formData.password}
             />
           </label>
+
           <label>
             <span>Confirm password</span>
             <input
@@ -117,11 +144,22 @@ const Register = () => {
               value={formData.confirmPassword}
             />
           </label>
-          {error && <p className="auth-error" role="alert">{error}</p>}
-          <button className="auth-submit" disabled={isSubmitting} type="submit">
+
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button
+            className="auth-submit"
+            disabled={isSubmitting}
+            type="submit"
+          >
             {isSubmitting ? 'Creating account...' : 'Register'}
           </button>
         </form>
+
         <p className="auth-switch">
           Already have an account? <Link to="/login">Login</Link>
         </p>
